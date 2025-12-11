@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>女巫的解药 - 双人对战</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2c3e50, #4a235a);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #e74c3c;
+            text-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+            font-size: 22px;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            background: rgba(52, 73, 94, 0.7);
+            padding: 8px;
+            border-radius: 10px;
+        }
+        
+        .player {
+            text-align: center;
+            padding: 8px;
+            border-radius: 8px;
+            flex: 1;
+            margin: 0 8px;
+            font-size: 14px;
+        }
+        
+        .player.active {
+            background: rgba(231, 76, 60, 0.3);
+            border: 2px solid #e74c3c;
+        }
+        
+        .grid-container {
+            display: grid;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+        
+        .grid-container-3x3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .grid-container-4x4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        .grid-cell {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+            min-height: 60px;
+            aspect-ratio: 1 / 1;
+        }
+        
+        .grid-cell:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .grid-cell.revealed {
+            background: rgba(46, 204, 113, 0.3);
+            cursor: default;
+        }
+        
+        .grid-cell.revealed:hover {
+            transform: none;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            background: #e74c3c;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 110px;
+        }
+        
+        button:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: #34495e;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal h2 {
+            margin-bottom: 15px;
+            color: #e74c3c;
+            font-size: 20px;
+        }
+        
+        .modal p {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .input-group {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            border: none;
+            font-size: 14px;
+        }
+        
+        .question-inputs-container {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 5px;
+        }
+        
+        .question-inputs-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .question-inputs-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        .question-inputs-container::-webkit-scrollbar-thumb {
+            background: #e74c3c;
+            border-radius: 4px;
+        }
+        
+        .question-input {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+        
+        .question-input input {
+            padding: 6px;
+            border-radius: 5px;
+            border: none;
+            font-size: 14px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .game-over {
+            text-align: center;
+            font-size: 20px;
+            color: #e74c3c;
+            margin: 15px 0;
+        }
+        
+        .potion-indicator {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e74c3c;
+            display: none;
+        }
+        
+        .potion-indicator.player1 {
+            background: #3498db;
+        }
+        
+        .potion-indicator.player2 {
+            background: #9b59b6;
+        }
+        
+        .music-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+        
+        .music-control, .music-selector {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .music-control:hover, .music-selector:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .cell-content {
+            font-size: 14px;
+            text-align: center;
+            padding: 5px;
+            word-break: break-word;
+            width: 100%;
+        }
+        
+        .grid-size-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .grid-size-option {
+            flex: 1;
+            padding: 8px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .grid-size-option.selected {
+            background: rgba(231, 76, 60, 0.3);
+            border: 2px solid #e74c3c;
+        }
+        
+        /* 胜利特效样式 */
+        .victory-effect {
+            position: fixed;
+            top: 20%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            z-index: 200;
+            pointer-events: none;
+        }
+        
+        .victory-text {
+            font-size: 60px;
+            font-weight: bold;
+            color: #f1c40f;
+            text-shadow: 0 0 10px rgba(241, 196, 15, 0.8);
+            animation: pulse 1.5s infinite, glow 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes glow {
+            0% { text-shadow: 0 0 10px rgba(241, 196, 15, 0.8); }
+            50% { text-shadow: 0 0 20px rgba(241, 196, 15, 1), 0 0 30px rgba(241, 196, 15, 0.8); }
+            100% { text-shadow: 0 0 10px rgba(241, 196, 15, 0.8); }
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f1c40f;
+            animation: confetti-fall 5s linear forwards;
+        }
+        
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(1000px) rotate(360deg); opacity: 0; }
+        }
+        
+        .file-upload-area {
+            border: 2px dashed #e74c3c;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload-area:hover {
+            background: rgba(231, 76, 60, 0.1);
+        }
+        
+        .file-upload-area p {
+            margin-bottom: 10px;
+        }
+        
+        .file-upload-area input {
+            display: none;
+        }
+        
+        .question-display-control {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        
+        .music-file-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="music-controls">
+        <div class="music-control" id="music-control">
+            <span id="music-icon">🔇</span>
+        </div>
+        <div class="music-selector" id="music-selector" title="选择音乐文件">
+            <span>🎵</span>
+        </div>
+        <input type="file" id="music-file-input" class="music-file-input" accept="audio/*">
+    </div>
+    
+    <div class="container">
+        <h1>🧙‍♀️ 女巫的解药 🧙‍♀️</h1>
+        
+        <div class="grid-size-selector" id="grid-size-selector">
+            <div class="grid-size-option selected" data-size="9">3x3 宫格</div>
+            <div class="grid-size-option" data-size="16">4x4 宫格</div>
+        </div>
+        
+        <div class="game-info">
+            <div class="player" id="player1-info">
+                <h3>玩家 1</h3>
+            </div>
+            <div class="player" id="player2-info">
+                <h3>玩家 2</h3>
+            </div>
+        </div>
+        
+        <div class="question-display-control">
+            <button id="toggle-questions">显示题目</button>
+        </div>
+        
+        <div class="grid-container grid-container-3x3" id="grid">
+            <!-- 网格将由JavaScript动态生成 -->
+        </div>
+        
+        <div class="controls">
+            <button id="start-game">开始游戏</button>
+            <button id="custom-questions">自定义题目</button>
+            <button id="return-main" class="hidden">返回主界面</button>
+        </div>
+    </div>
+    
+    <!-- 自定义题目模态框 -->
+    <div class="modal" id="custom-questions-modal">
+        <div class="modal-content">
+            <h2>自定义题目</h2>
+            <p>为每个格子设置题目和答案:</p>
+            
+            <div class="file-upload-area" id="file-upload-area">
+                <p>或者上传题目文件 (格式: 题目\t答案)</p>
+                <button id="upload-file-btn">选择文件</button>
+                <input type="file" id="file-input" accept=".txt,.csv">
+            </div>
+            
+            <div class="question-inputs-container" id="question-inputs">
+                <!-- 题目输入框将由JavaScript动态生成 -->
+            </div>
+            <button id="confirm-questions">确认题目</button>
+            <button id="cancel-questions">取消</button>
+        </div>
+    </div>
+    
+    <!-- 题目回答模态框 -->
+    <div class="modal" id="answer-modal">
+        <div class="modal-content">
+            <h2 id="question-text">题目将显示在这里</h2>
+            <div class="input-group">
+                <label for="answer-input">你的答案:</label>
+                <input type="text" id="answer-input" placeholder="输入答案">
+            </div>
+            <button id="submit-answer">提交答案</button>
+        </div>
+    </div>
+    
+    <!-- 游戏结束模态框 -->
+    <div class="modal" id="game-over-modal">
+        <div class="modal-content">
+            <h2 id="game-over-title">游戏结束</h2>
+            <p id="game-over-message">游戏结束消息将显示在这里</p>
+            <button id="return-main-modal">返回主界面</button>
+        </div>
+    </div>
+    
+    <!-- 玩家提示模态框 -->
+    <div class="modal" id="player-prompt-modal">
+        <div class="modal-content">
+            <h2 id="player-prompt-title">玩家提示</h2>
+            <p id="player-prompt-message">提示信息将显示在这里</p>
+            <button id="confirm-prompt">确定</button>
+        </div>
+    </div>
+
+    <!-- 背景音乐 -->
+    <audio id="bg-music" loop preload="auto">
+        <!-- 默认音乐文件 -->
+        <source src="" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // 游戏状态
+        const gameState = {
+            players: [
+                { name: "玩家1", potion: null },
+                { name: "玩家2", potion: null }
+            ],
+            currentPlayer: 0,
+            questions: [],
+            revealedCells: new Set(),
+            gamePhase: "setup", // setup, potion-selection, gameplay, ended
+            selectedCell: null,
+            originalQuestions: [], // 保存原始题目状态
+            musicPlaying: false,
+            gridSize: 9, // 默认3x3宫格
+            showQuestions: false // 是否显示题目
+        };
+
+        // DOM 元素
+        const gridElement = document.getElementById('grid');
+        const startGameButton = document.getElementById('start-game');
+        const customQuestionsButton = document.getElementById('custom-questions');
+        const returnMainButton = document.getElementById('return-main');
+        const customQuestionsModal = document.getElementById('custom-questions-modal');
+        const answerModal = document.getElementById('answer-modal');
+        const gameOverModal = document.getElementById('game-over-modal');
+        const playerPromptModal = document.getElementById('player-prompt-modal');
+        const player1InfoElement = document.getElementById('player1-info');
+        const player2InfoElement = document.getElementById('player2-info');
+        const questionInputsElement = document.getElementById('question-inputs');
+        const questionTextElement = document.getElementById('question-text');
+        const answerInputElement = document.getElementById('answer-input');
+        const submitAnswerButton = document.getElementById('submit-answer');
+        const gameOverTitleElement = document.getElementById('game-over-title');
+        const gameOverMessageElement = document.getElementById('game-over-message');
+        const returnMainModalButton = document.getElementById('return-main-modal');
+        const playerPromptTitleElement = document.getElementById('player-prompt-title');
+        const playerPromptMessageElement = document.getElementById('player-prompt-message');
+        const confirmPromptButton = document.getElementById('confirm-prompt');
+        const bgMusic = document.getElementById('bg-music');
+        const musicControl = document.getElementById('music-control');
+        const musicIcon = document.getElementById('music-icon');
+        const gridSizeSelector = document.getElementById('grid-size-selector');
+        const gridSizeOptions = document.querySelectorAll('.grid-size-option');
+        const fileUploadArea = document.getElementById('file-upload-area');
+        const fileInput = document.getElementById('file-input');
+        const uploadFileBtn = document.getElementById('upload-file-btn');
+        const toggleQuestionsButton = document.getElementById('toggle-questions');
+        const musicSelector = document.getElementById('music-selector');
+        const musicFileInput = document.getElementById('music-file-input');
+
+        // 初始化游戏
+        function initGame() {
+            // 生成默认题目
+            generateDefaultQuestions();
+            
+            // 保存原始题目状态
+            gameState.originalQuestions = JSON.parse(JSON.stringify(gameState.questions));
+            
+            // 创建网格
+            createGrid();
+            
+            // 添加事件监听器
+            startGameButton.addEventListener('click', startGame);
+            customQuestionsButton.addEventListener('click', showCustomQuestionsModal);
+            returnMainButton.addEventListener('click', returnToMain);
+            document.getElementById('confirm-questions').addEventListener('click', confirmCustomQuestions);
+            document.getElementById('cancel-questions').addEventListener('click', hideCustomQuestionsModal);
+            submitAnswerButton.addEventListener('click', submitAnswer);
+            returnMainModalButton.addEventListener('click', returnToMain);
+            confirmPromptButton.addEventListener('click', hidePlayerPrompt);
+            musicControl.addEventListener('click', toggleMusic);
+            musicSelector.addEventListener('click', () => musicFileInput.click());
+            musicFileInput.addEventListener('change', handleMusicFileUpload);
+            uploadFileBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileUpload);
+            toggleQuestionsButton.addEventListener('click', toggleQuestionsDisplay);
+            
+            // 添加宫格大小选择事件
+            gridSizeOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    // 移除所有选项的选中状态
+                    gridSizeOptions.forEach(opt => opt.classList.remove('selected'));
+                    // 设置当前选项为选中状态
+                    option.classList.add('selected');
+                    // 更新宫格大小
+                    gameState.gridSize = parseInt(option.dataset.size);
+                    // 重新生成题目和网格
+                    generateDefaultQuestions();
+                    gameState.originalQuestions = JSON.parse(JSON.stringify(gameState.questions));
+                    createGrid();
+                });
+            });
+            
+            // 隐藏返回主界面按钮
+            returnMainButton.classList.add('hidden');
+            
+            // 不自动播放音乐，等待用户交互
+            bgMusic.volume = 0.3;
+        }
+
+        // 生成默认题目
+        function generateDefaultQuestions() {
+            gameState.questions = [];
+            for (let i = 0; i < gameState.gridSize; i++) {
+                const num1 = Math.floor(Math.random() * 10) + 1;
+                const num2 = Math.floor(Math.random() * 10) + 1;
+                const operators = ['+', '-', '*'];
+                const operator = operators[Math.floor(Math.random() * operators.length)];
+                
+                let question = `${num1} ${operator} ${num2}`;
+                let answer;
+                
+                switch(operator) {
+                    case '+':
+                        answer = num1 + num2;
+                        break;
+                    case '-':
+                        answer = num1 - num2;
+                        break;
+                    case '*':
+                        answer = num1 * num2;
+                        break;
+                }
+                
+                gameState.questions.push({
+                    text: question,
+                    answer: answer.toString()
+                });
+            }
+        }
+
+        // 创建网格
+        function createGrid() {
+            gridElement.innerHTML = '';
+            
+            // 根据宫格大小设置网格布局
+            if (gameState.gridSize === 9) {
+                gridElement.className = 'grid-container grid-container-3x3';
+            } else {
+                gridElement.className = 'grid-container grid-container-4x4';
+            }
+            
+            for (let i = 0; i < gameState.gridSize; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+                cell.dataset.index = i;
+                
+                // 创建内容容器
+                const cellContent = document.createElement('div');
+                cellContent.className = 'cell-content';
+                cellContent.textContent = i + 1;
+                cell.appendChild(cellContent);
+                
+                // 创建解药指示器
+                const potionIndicator = document.createElement('div');
+                potionIndicator.className = 'potion-indicator';
+                potionIndicator.dataset.player = '';
+                cell.appendChild(potionIndicator);
+                
+                cell.addEventListener('click', () => handleCellClick(i));
+                
+                gridElement.appendChild(cell);
+            }
+        }
+
+        // 处理格子点击
+        function handleCellClick(index) {
+            if (gameState.gamePhase === "ended") return;
+            
+            // 如果格子已经翻开，忽略点击
+            if (gameState.revealedCells.has(index)) return;
+            
+            const cell = document.querySelector(`.grid-cell[data-index="${index}"]`);
+            
+            if (gameState.gamePhase === "potion-selection") {
+                // 选择解药阶段 - 显示题目
+                const cellContent = cell.querySelector('.cell-content');
+                
+                if (gameState.players[gameState.currentPlayer].potion === null) {
+                    gameState.players[gameState.currentPlayer].potion = index;
+                    
+                    // 切换到下一个玩家或开始游戏
+                    if (gameState.players[0].potion !== null && gameState.players[1].potion !== null) {
+                        gameState.gamePhase = "gameplay";
+                        gameState.currentPlayer = 0;
+                        updatePlayerDisplay();
+                        
+                        // 重置网格显示为数字
+                        const cells = document.querySelectorAll('.grid-cell');
+                        cells.forEach((cell, i) => {
+                            const cellContent = cell.querySelector('.cell-content');
+                            cellContent.textContent = i + 1;
+                        });
+                        
+                        showPlayerPrompt("游戏开始", "解药选择完成！游戏开始！");
+                    } else {
+                        gameState.currentPlayer = 1 - gameState.currentPlayer;
+                        updatePlayerDisplay();
+                        showPlayerPrompt(
+                            `玩家 ${gameState.currentPlayer + 1}`,
+                            `玩家${gameState.currentPlayer + 1}，请选择你的解药`
+                        );
+                    }
+                }
+            } else if (gameState.gamePhase === "gameplay") {
+                // 游戏进行阶段 - 新增逻辑：如果玩家选择自己的解药，直接输掉比赛
+                if (index === gameState.players[gameState.currentPlayer].potion) {
+                    const opponentIndex = 1 - gameState.currentPlayer;
+                    endGame(opponentIndex, `玩家${gameState.currentPlayer + 1} 选择了自己的解药！游戏失败！玩家${opponentIndex + 1} 获胜！`);
+                    return;
+                }
+                
+                gameState.selectedCell = index;
+                showQuestion(index);
+            }
+        }
+
+        // 显示玩家提示
+        function showPlayerPrompt(title, message) {
+            playerPromptTitleElement.textContent = title;
+            playerPromptMessageElement.textContent = message;
+            playerPromptModal.style.display = 'flex';
+        }
+
+        // 隐藏玩家提示
+        function hidePlayerPrompt() {
+            playerPromptModal.style.display = 'none';
+        }
+
+        // 显示题目
+        function showQuestion(index) {
+            const question = gameState.questions[index];
+            questionTextElement.textContent = `题目: ${question.text}`;
+            answerInputElement.value = '';
+            answerModal.style.display = 'flex';
+            answerInputElement.focus();
+        }
+
+        // 提交答案
+        function submitAnswer() {
+            const index = gameState.selectedCell;
+            const question = gameState.questions[index];
+            const userAnswer = answerInputElement.value.trim();
+            
+            if (userAnswer === question.answer) {
+                // 回答正确
+                gameState.revealedCells.add(index);
+                const cell = document.querySelector(`.grid-cell[data-index="${index}"]`);
+                const cellContent = cell.querySelector('.cell-content');
+                cell.classList.add('revealed');
+                cellContent.textContent = `${question.text} = ${question.answer}`;
+                
+                // 检查是否选中了对方的解药
+                const opponentIndex = 1 - gameState.currentPlayer;
+                if (index === gameState.players[opponentIndex].potion) {
+                    // 游戏结束，当前玩家获胜
+                    endGame(gameState.currentPlayer, `玩家${gameState.currentPlayer + 1} 找到了玩家${opponentIndex + 1} 的解药并回答正确！`);
+                    return;
+                }
+                
+                // 切换到下一个玩家
+                gameState.currentPlayer = opponentIndex;
+                updatePlayerDisplay();
+                
+                // 提示下一个玩家
+                showPlayerPrompt(
+                    `轮到 玩家${gameState.currentPlayer + 1}`,
+                    `玩家${gameState.currentPlayer + 1}，请选择一个题目`
+                );
+            } else {
+                // 回答错误，游戏结束
+                const opponentIndex = 1 - gameState.currentPlayer;
+                endGame(opponentIndex, `玩家${gameState.currentPlayer + 1} 回答错误！玩家${opponentIndex + 1} 获胜！`);
+                return;
+            }
+            
+            answerModal.style.display = 'none';
+        }
+
+        // 开始游戏
+        function startGame() {
+            gameState.gamePhase = "potion-selection";
+            gameState.currentPlayer = 0;
+            gameState.revealedCells.clear();
+            gameState.players[0].potion = null;
+            gameState.players[1].potion = null;
+            gameState.showQuestions = false;
+            toggleQuestionsButton.textContent = "显示题目";
+            
+            // 重置题目到初始状态
+            gameState.questions = JSON.parse(JSON.stringify(gameState.originalQuestions));
+            
+            // 重置网格
+            const cells = document.querySelectorAll('.grid-cell');
+            cells.forEach(cell => {
+                cell.classList.remove('revealed');
+                const cellContent = cell.querySelector('.cell-content');
+                cellContent.textContent = parseInt(cell.dataset.index) + 1;
+                
+                // 隐藏解药指示器
+                const potionIndicator = cell.querySelector('.potion-indicator');
+                if (potionIndicator) {
+                    potionIndicator.style.display = 'none';
+                    potionIndicator.dataset.player = '';
+                    potionIndicator.className = 'potion-indicator';
+                }
+            });
+            
+            updatePlayerDisplay();
+            
+            // 关键修改：立即显示提示框，提示玩家一选择解药
+            showPlayerPrompt(
+                `玩家 ${gameState.currentPlayer + 1}`,
+                `玩家${gameState.currentPlayer + 1}，请选择你的解药`
+            );
+            
+            // 显示返回主界面按钮
+            returnMainButton.classList.remove('hidden');
+            
+            // 尝试播放音乐
+            if (!gameState.musicPlaying) {
+                toggleMusic();
+            }
+        }
+
+        // 切换题目显示
+        function toggleQuestionsDisplay() {
+            gameState.showQuestions = !gameState.showQuestions;
+            
+            const cells = document.querySelectorAll('.grid-cell');
+            cells.forEach((cell, index) => {
+                const cellContent = cell.querySelector('.cell-content');
+                
+                // 如果格子已经被翻开，不改变显示内容
+                if (gameState.revealedCells.has(index)) {
+                    return;
+                }
+                
+                if (gameState.showQuestions) {
+                    cellContent.textContent = gameState.questions[index].text;
+                } else {
+                    cellContent.textContent = index + 1;
+                }
+            });
+            
+            toggleQuestionsButton.textContent = gameState.showQuestions ? "隐藏题目" : "显示题目";
+        }
+
+        // 显示自定义题目模态框
+        function showCustomQuestionsModal() {
+            questionInputsElement.innerHTML = '';
+            
+            for (let i = 0; i < gameState.gridSize; i++) {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-input';
+                
+                const questionLabel = document.createElement('label');
+                questionLabel.textContent = `格子 ${i+1} 的题目:`;
+                
+                const questionInput = document.createElement('input');
+                questionInput.type = 'text';
+                questionInput.placeholder = `输入题目 ${i+1}`;
+                questionInput.value = gameState.questions[i].text;
+                
+                const answerLabel = document.createElement('label');
+                answerLabel.textContent = `格子 ${i+1} 的答案:`;
+                
+                const answerInput = document.createElement('input');
+                answerInput.type = 'text';
+                answerInput.placeholder = `输入答案 ${i+1}`;
+                answerInput.value = gameState.questions[i].answer;
+                
+                questionDiv.appendChild(questionLabel);
+                questionDiv.appendChild(questionInput);
+                questionDiv.appendChild(answerLabel);
+                questionDiv.appendChild(answerInput);
+                questionInputsElement.appendChild(questionDiv);
+            }
+            
+            customQuestionsModal.style.display = 'flex';
+        }
+
+        // 隐藏自定义题目模态框
+        function hideCustomQuestionsModal() {
+            customQuestionsModal.style.display = 'none';
+        }
+
+        // 确认自定义题目
+        function confirmCustomQuestions() {
+            const questionInputs = document.querySelectorAll('#question-inputs .question-input');
+            
+            for (let i = 0; i < questionInputs.length; i++) {
+                const inputs = questionInputs[i].querySelectorAll('input');
+                const questionText = inputs[0].value.trim();
+                const answerText = inputs[1].value.trim();
+                
+                if (questionText && answerText) {
+                    gameState.questions[i] = {
+                        text: questionText,
+                        answer: answerText
+                    };
+                } else {
+                    alert(`格子 ${i+1} 的题目和答案不能为空！`);
+                    return;
+                }
+            }
+            
+            // 更新原始题目状态
+            gameState.originalQuestions = JSON.parse(JSON.stringify(gameState.questions));
+            
+            customQuestionsModal.style.display = 'none';
+            alert("题目已更新！");
+        }
+
+        // 更新玩家显示
+        function updatePlayerDisplay() {
+            player1InfoElement.classList.toggle('active', gameState.currentPlayer === 0);
+            player2InfoElement.classList.toggle('active', gameState.currentPlayer === 1);
+        }
+
+        // 结束游戏
+        function endGame(winnerIndex, message) {
+            gameState.gamePhase = "ended";
+            
+            gameOverTitleElement.textContent = "游戏结束";
+            gameOverMessageElement.textContent = message;
+            gameOverModal.style.display = 'flex';
+            
+            // 显示所有解药位置
+            const player1PotionCell = document.querySelector(`.grid-cell[data-index="${gameState.players[0].potion}"]`);
+            const player2PotionCell = document.querySelector(`.grid-cell[data-index="${gameState.players[1].potion}"]`);
+            
+            if (player1PotionCell) {
+                const potionIndicator = player1PotionCell.querySelector('.potion-indicator');
+                if (potionIndicator) {
+                    potionIndicator.classList.add('player1');
+                    potionIndicator.style.display = 'block';
+                    potionIndicator.dataset.player = '1';
+                }
+            }
+            
+            if (player2PotionCell) {
+                const potionIndicator = player2PotionCell.querySelector('.potion-indicator');
+                if (potionIndicator) {
+                    potionIndicator.classList.add('player2');
+                    potionIndicator.style.display = 'block';
+                    potionIndicator.dataset.player = '2';
+                }
+            }
+            
+            // 如果玩家获胜，显示胜利特效
+            if (message.includes("获胜")) {
+                showVictoryEffect(`玩家${winnerIndex + 1} 获胜！`);
+            }
+        }
+
+        // 显示胜利特效
+        function showVictoryEffect(message) {
+            const victoryEffect = document.createElement('div');
+            victoryEffect.className = 'victory-effect';
+            
+            const victoryText = document.createElement('div');
+            victoryText.className = 'victory-text';
+            victoryText.textContent = message;
+            victoryEffect.appendChild(victoryText);
+            
+            document.body.appendChild(victoryEffect);
+            
+            // 添加彩色纸屑效果
+            for (let i = 0; i < 100; i++) {
+                createConfetti();
+            }
+            
+            // 5秒后移除特效
+            setTimeout(() => {
+                victoryEffect.remove();
+            }, 5000);
+        }
+
+        // 创建彩色纸屑
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            
+            // 随机颜色
+            const colors = ['#f1c40f', '#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#1abc9c'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.backgroundColor = randomColor;
+            
+            // 随机位置
+            const left = Math.random() * 100;
+            confetti.style.left = `${left}%`;
+            
+            // 随机大小
+            const size = Math.random() * 10 + 5;
+            confetti.style.width = `${size}px`;
+            confetti.style.height = `${size}px`;
+            
+            // 随机动画延迟
+            const delay = Math.random() * 5;
+            confetti.style.animationDelay = `${delay}s`;
+            
+            document.body.appendChild(confetti);
+            
+            // 动画结束后移除元素
+            setTimeout(() => {
+                confetti.remove();
+            }, 5000);
+        }
+
+        // 返回主界面
+        function returnToMain() {
+            // 隐藏所有模态框
+            customQuestionsModal.style.display = 'none';
+            answerModal.style.display = 'none';
+            gameOverModal.style.display = 'none';
+            playerPromptModal.style.display = 'none';
+            
+            // 重置游戏状态
+            gameState.players = [
+                { name: "玩家1", potion: null },
+                { name: "玩家2", potion: null }
+            ];
+            gameState.currentPlayer = 0;
+            gameState.revealedCells.clear();
+            gameState.gamePhase = "setup";
+            gameState.selectedCell = null;
+            gameState.showQuestions = false;
+            
+            // 重置题目到初始状态
+            gameState.questions = JSON.parse(JSON.stringify(gameState.originalQuestions));
+            
+            // 重置网格
+            const cells = document.querySelectorAll('.grid-cell');
+            cells.forEach(cell => {
+                cell.classList.remove('revealed');
+                const cellContent = cell.querySelector('.cell-content');
+                cellContent.textContent = parseInt(cell.dataset.index) + 1;
+                
+                // 隐藏解药指示器
+                const potionIndicator = cell.querySelector('.potion-indicator');
+                if (potionIndicator) {
+                    potionIndicator.style.display = 'none';
+                    potionIndicator.dataset.player = '';
+                    potionIndicator.className = 'potion-indicator';
+                }
+            });
+            
+            // 更新玩家显示
+            updatePlayerDisplay();
+            
+            // 隐藏返回主界面按钮
+            returnMainButton.classList.add('hidden');
+            
+            // 重置题目显示按钮
+            toggleQuestionsButton.textContent = "显示题目";
+        }
+
+        // 切换音乐状态
+        function toggleMusic() {
+            if (gameState.musicPlaying) {
+                bgMusic.pause();
+                musicIcon.textContent = "🔇";
+                gameState.musicPlaying = false;
+            } else {
+                bgMusic.play().then(() => {
+                    musicIcon.textContent = "🔊";
+                    gameState.musicPlaying = true;
+                }).catch(error => {
+                    console.log("音乐播放被阻止:", error);
+                    musicIcon.textContent = "🔇";
+                    gameState.musicPlaying = false;
+                });
+            }
+        }
+
+        // 处理音乐文件上传
+        function handleMusicFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // 检查文件类型
+            if (!file.type.startsWith('audio/')) {
+                alert("请选择一个音频文件！");
+                return;
+            }
+            
+            const objectURL = URL.createObjectURL(file);
+            bgMusic.src = objectURL;
+            
+            // 如果音乐正在播放，重新播放新音乐
+            if (gameState.musicPlaying) {
+                bgMusic.play().then(() => {
+                    musicIcon.textContent = "🔊";
+                }).catch(error => {
+                    console.log("音乐播放被阻止:", error);
+                    musicIcon.textContent = "🔇";
+                    gameState.musicPlaying = false;
+                });
+            }
+            
+            alert("音乐文件已加载！");
+        }
+
+        // 处理文件上传
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                parseQuestionsFromFile(content);
+            };
+            reader.readAsText(file);
+        }
+
+        // 从文件解析题目
+        function parseQuestionsFromFile(content) {
+            const lines = content.split('\n');
+            const questions = [];
+            
+            for (let line of lines) {
+                line = line.trim();
+                if (!line) continue;
+                
+                // 使用制表符分割题目和答案
+                const parts = line.split('\t');
+                if (parts.length >= 2) {
+                    const question = parts[0].trim();
+                    const answer = parts[1].trim();
+                    
+                    if (question && answer) {
+                        questions.push({
+                            text: question,
+                            answer: answer
+                        });
+                    }
+                }
+            }
+            
+            if (questions.length === 0) {
+                alert("文件中没有找到有效的题目和答案！");
+                return;
+            }
+            
+            // 如果题目数量大于宫格大小，随机选择
+            if (questions.length > gameState.gridSize) {
+                // 随机打乱数组
+                for (let i = questions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [questions[i], questions[j]] = [questions[j], questions[i]];
+                }
+                
+                // 截取前gridSize个题目
+                gameState.questions = questions.slice(0, gameState.gridSize);
+            } else {
+                gameState.questions = questions;
+                
+                // 如果题目数量不足，补充默认题目
+                if (questions.length < gameState.gridSize) {
+                    const needed = gameState.gridSize - questions.length;
+                    for (let i = 0; i < needed; i++) {
+                        gameState.questions.push({
+                            text: `补充题目 ${i+1}`,
+                            answer: `答案${i+1}`
+                        });
+                    }
+                }
+            }
+            
+            // 更新原始题目状态
+            gameState.originalQuestions = JSON.parse(JSON.stringify(gameState.questions));
+            
+            // 更新自定义题目界面
+            showCustomQuestionsModal();
+            
+            alert(`成功加载 ${questions.length} 个题目！`);
+        }
+
+        // 初始化游戏
+        initGame();
+    </script>
+</body>
+</html>
